@@ -1,0 +1,321 @@
+/* ================================
+   RPM 2.0 - Tema visual principal
+   ================================ */
+
+:root {
+    --rpm-bg: #0f172a;
+    --rpm-panel: #111c2f;
+    --rpm-card: #1e293b;
+    --rpm-border: #334155;
+    --rpm-text: #f8fafc;
+    --rpm-muted: #94a3b8;
+    --rpm-blue: #3b82f6;
+    --rpm-green: #22c55e;
+    --rpm-red: #ef4444;
+}
+
+/* Fondo principal */
+.stApp {
+    background:
+        radial-gradient(circle at top right, rgba(59, 130, 246, 0.10), transparent 30%),
+        var(--rpm-bg);
+    color: var(--rpm-text);
+}
+
+/* Oculta elementos estándar innecesarios */
+#MainMenu {
+    visibility: hidden;
+}
+
+footer {
+    visibility: hidden;
+}
+
+header {
+    background: transparent !important;
+}
+
+/* Contenedor principal */
+.block-container {
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+    max-width: 1500px;
+}
+
+/* Sidebar */
+[data-testid="stSidebar"] {
+    background: linear-gradient(
+        180deg,
+        #111827 0%,
+        #0f172a 100%
+    );
+    border-right: 1px solid var(--rpm-border);
+}
+
+[data-testid="stSidebar"] > div:first-child {
+    padding-top: 1.5rem;
+}
+
+/* Títulos */
+h1,
+h2,
+h3,
+h4 {
+    color: var(--rpm-text);
+    letter-spacing: -0.02em;
+}
+
+h1 {
+    font-weight: 700;
+}
+
+/* Texto secundario */
+.stCaption,
+[data-testid="stCaptionContainer"] {
+    color: var(--rpm-muted);
+}
+
+/* Tarjetas de métricas */
+[data-testid="stMetric"] {
+    background: linear-gradient(
+        145deg,
+        rgba(30, 41, 59, 0.96),
+        rgba(17, 28, 47, 0.96)
+    );
+    border: 1px solid var(--rpm-border);
+    border-radius: 16px;
+    padding: 1.2rem 1.3rem;
+    min-height: 120px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+    transition:
+        transform 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+[data-testid="stMetric"]:hover {
+    transform: translateY(-3px);
+    border-color: rgba(59, 130, 246, 0.65);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.26);
+}
+
+[data-testid="stMetricLabel"] {
+    color: var(--rpm-muted);
+    font-size: 0.86rem;
+    font-weight: 600;
+}
+
+[data-testid="stMetricValue"] {
+    color: var(--rpm-text);
+    font-size: 1.75rem;
+    font-weight: 700;
+}
+
+[data-testid="stMetricDelta"] svg {
+    width: 16px;
+}
+
+/* Botones */
+.stButton > button,
+.stFormSubmitButton > button {
+    border-radius: 10px;
+    border: 1px solid rgba(59, 130, 246, 0.55);
+    font-weight: 600;
+    transition:
+        transform 0.15s ease,
+        box-shadow 0.15s ease;
+}
+
+.stButton > button:hover,
+.stFormSubmitButton > button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(59, 130, 246, 0.22);
+}
+
+/* Radio de navegación */
+[data-testid="stRadio"] label {
+    padding: 0.55rem 0.65rem;
+    border-radius: 9px;
+}
+
+[data-testid="stRadio"] label:hover {
+    background: rgba(59, 130, 246, 0.10);
+}
+
+/* Contenedores de mensajes */
+[data-testid="stAlert"] {
+    border-radius: 12px;
+    border: 1px solid var(--rpm-border);
+}
+
+/* Expander */
+[data-testid="stExpander"] {
+    background: rgba(30, 41, 59, 0.55);
+    border: 1px solid var(--rpm-border);
+    border-radius: 12px;
+}
+
+/* Inputs */
+[data-baseweb="input"] > div,
+[data-baseweb="select"] > div,
+[data-baseweb="textarea"] > div {
+    background-color: rgba(30, 41, 59, 0.75);
+    border-color: var(--rpm-border);
+}
+
+/* Dataframes */
+[data-testid="stDataFrame"] {
+    border: 1px solid var(--rpm-border);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+/* Separadores */
+hr {
+    border-color: var(--rpm-border);
+}
+
+/* Enlaces */
+a {
+    color: #60a5fa;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: #0f172a;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #334155;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #475569;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+    .block-container {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+
+    [data-testid="stMetricValue"] {
+        font-size: 1.4rem;
+    }
+}
+/* ================================
+   RPM 2.0 - KPI Cards
+   ================================ */
+
+.rpm-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 16px;
+    margin: 1.4rem 0 1.2rem;
+}
+
+.rpm-kpi-card {
+    position: relative;
+    overflow: hidden;
+    min-height: 138px;
+    padding: 20px;
+    background:
+        linear-gradient(
+            145deg,
+            rgba(30, 41, 59, 0.98),
+            rgba(15, 23, 42, 0.98)
+        );
+    border: 1px solid rgba(148, 163, 184, 0.20);
+    border-radius: 18px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.20);
+    transition:
+        transform 0.20s ease,
+        border-color 0.20s ease,
+        box-shadow 0.20s ease;
+}
+
+.rpm-kpi-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(59, 130, 246, 0.70);
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.30);
+}
+
+.rpm-kpi-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: var(--rpm-accent, #3b82f6);
+}
+
+.rpm-kpi-label {
+    margin-bottom: 12px;
+    color: #94a3b8;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+
+.rpm-kpi-value {
+    color: #f8fafc;
+    font-size: clamp(1.35rem, 2vw, 2rem);
+    font-weight: 750;
+    line-height: 1.1;
+    white-space: nowrap;
+}
+
+.rpm-kpi-delta {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 14px;
+    padding: 5px 9px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 650;
+}
+
+.rpm-kpi-delta.positive {
+    color: #4ade80;
+    background: rgba(34, 197, 94, 0.12);
+}
+
+.rpm-kpi-delta.negative {
+    color: #f87171;
+    background: rgba(239, 68, 68, 0.12);
+}
+
+.rpm-kpi-delta.neutral {
+    color: #cbd5e1;
+    background: rgba(148, 163, 184, 0.12);
+}
+
+.rpm-section-card {
+    padding: 22px;
+    margin-bottom: 18px;
+    background: rgba(15, 23, 42, 0.54);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 18px;
+}
+
+@media (max-width: 1200px) {
+    .rpm-kpi-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 760px) {
+    .rpm-kpi-grid {
+        grid-template-columns: 1fr;
+    }
+}

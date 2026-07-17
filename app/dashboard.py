@@ -18,9 +18,16 @@ from analytics_engine import answer_question, executive_summary, generate_insigh
 BASE_DIR = Path(__file__).resolve().parents[1]
 DB = BASE_DIR / "data" / "portfolio.db"
 CONFIG = BASE_DIR / "config.json"
+STYLE_FILE = BASE_DIR / "assets" / "style.css"
 
-st.set_page_config(page_title="Renzo Portfolio Manager", page_icon="📈", layout="wide")
-
+st.set_page_config(page_title="Renzo Portfolio Manager", page_icon="📈", layout="wide", initial_sidebar_state="expanded",)
+def load_css() -> None:
+    if STYLE_FILE.exists():
+        st.markdown(
+            f"<style>{STYLE_FILE.read_text(encoding='utf-8')}</style>",
+            unsafe_allow_html=True,
+        )
+load_css()
 
 def run_update() -> tuple[int, str]:
     result = subprocess.run(
@@ -82,6 +89,42 @@ def enrich_positions(positions: pd.DataFrame, config: dict) -> pd.DataFrame:
 def pct(v: float | None) -> str:
     return "—" if pd.isna(v) else f"{v:.2%}"
 
+def metric_card(
+    label: str,
+    value_text: str,
+    delta_text: str = "",
+    delta_value: float | None = None,
+    accent: str = "#3b82f6",
+) -> str:
+    if delta_value is None:
+        delta_class = "neutral"
+        arrow = ""
+    elif delta_value > 0:
+        delta_class = "positive"
+        arrow = "▲"
+    elif delta_value < 0:
+        delta_class = "negative"
+        arrow = "▼"
+    else:
+        delta_class = "neutral"
+        arrow = "•"
+
+    delta_html = ""
+
+    if delta_text:
+        delta_html = (
+            f'<div class="rpm-kpi-delta {delta_class}">'
+            f"{arrow} {delta_text}"
+            "</div>"
+        )
+
+    return (
+        f'<div class="rpm-kpi-card" style="--rpm-accent: {accent};">'
+        f'<div class="rpm-kpi-label">{label}</div>'
+        f'<div class="rpm-kpi-value">{value_text}</div>'
+        f"{delta_html}"
+        "</div>"
+    )
 
 config = load_config()
 # Aplica migraciones del esquema antes de consultar tablas nuevas.
@@ -125,60 +168,206 @@ dividends = load_table("SELECT * FROM dividends ORDER BY payment_date DESC")
 dividends_total = dividends["net_usd"].sum() if not dividends.empty else 0.0
 
 if page == "Dashboard":
-    st.title("Renzo Portfolio Manager")
-    st.caption("Resumen ejecutivo de tus inversiones en EE. UU., BVL y cripto")
-    c1, c2, c3, c4, c5 = st.columns(5)
-    c1.metric("Valor actual", f"US$ {value:,.2f}", f"{daily:.2%} hoy")
-    c2.metric("Costo", f"US$ {cost:,.2f}")
-    c3.metric("Ganancia / pérdida", f"US$ {pnl:,.2f}", f"{ret:.2%}")
-    c4.metric("Dividendos netos", f"US$ {dividends_total:,.2f}")
-    c5.metric("Posiciones", f"{len(positions)}")
+    current_hour = datetime.now().hour
+
+    if current_hour < 12:
+        greeting = "Buenos días"
+    elif current_hour < 19:
+        greeting = "Buenas tardes"
+    else:
+        greeting = "Buenas noches"
+
+    st.title(f"{greeting}, Renzo")
+    st.caption(
+        "Vista ejecutiva de tu portafolio en Estados Unidos, "
+        "Bolsa de Valores de Lima y criptoactivos."
+    )
+
+    kpi_cards = [
+        metric_card(
+            label="Patrimonio total",
+            value_text=f"US$ {value:,.2f}",
+            delta_text=f"{daily:.2%} hoy",
+            delta_value=daily,
+            accent="#3b82f6",
+        ),
+        metric_card(
+            label="Capital invertido",
+            value_text=f"US$ {cost:,.2f}",
+            delta_text="Costo acumulado",
+            accent="#8b5cf6",
+        ),
+        metric_card(
+            label="Ganancia / pérdida",
+            value_text=f"US$ {pnl:,.2f}",
+            delta_text=f"{ret:.2%}",
+            delta_value=ret,
+            accent="#22c55e" if pnl >= 0 else "#ef4444",
+        ),
+        metric_card(
+            label="Dividendos netos",
+            value_text=f"US$ {dividends_total:,.2f}",
+            delta_text="Ingresos registrados",
+            accent="#f59e0b",
+        ),
+        metric_card(
+            label="Activos",
+            value_text=f"{len(positions)}",
+            delta_text="Posiciones vigentes",
+            accent="#06b6d4",
+        ),
+    ]
+
+    st.markdown(
+    '<div class="rpm-kpi-grid">'
+    + "".join(kpi_cards)
+    + "</div>",
+    unsafe_allow_html=True,
+    )
+
     metrics = portfolio_metrics(positions)
+
     r1, r2, r3 = st.columns(3)
     r1.metric("Mayor posición", f"{metrics['top1']:.1%}")
     r2.metric("Top 3 posiciones", f"{metrics['top3']:.1%}")
     r3.metric("Posiciones efectivas", f"{metrics['effective_positions']:.1f}")
 
-    snapshots = load_table("SELECT * FROM portfolio_snapshots ORDER BY updated_at")
+    snapshots = load_table(
+        "SELECT * FROM portfolio_snapshots ORDER BY updated_at"
+    )
+
     st.subheader("Evolución del patrimonio")
+
     if len(snapshots) >= 2:
-        snapshots["updated_at"] = pd.to_datetime(snapshots["updated_at"])
-        fig = px.line(snapshots, x="updated_at", y="market_value_usd", markers=True,
-                      labels={"updated_at": "Fecha", "market_value_usd": "Valor (USD)"})
+        snapshots["updated_at"] = pd.to_datetime(
+            snapshots["updated_at"]
+        )
+
+        fig = px.line(
+            snapshots,
+            x="updated_at",
+            y="market_value_usd",
+            markers=True,
+            labels={
+                "updated_at": "Fecha",
+                "market_value_usd": "Valor (USD)",
+            },
+        )
+
         fig.update_traces(line_width=3)
-        fig.update_layout(height=380, margin=dict(l=10, r=10, t=10, b=10))
+
+        fig.update_layout(
+            height=380,
+            margin=dict(l=10, r=10, t=10, b=10),
+        )
+
         st.plotly_chart(fig, use_container_width=True)
+
     else:
-        st.info("El gráfico aparecerá después de registrar al menos dos actualizaciones.")
+        st.info(
+            "El gráfico aparecerá después de registrar "
+            "al menos dos actualizaciones."
+        )
 
     left, mid, right = st.columns(3)
+
     with left:
-        market = positions.groupby("market", as_index=False)["market_value_usd"].sum()
-        fig = px.pie(market, names="market", values="market_value_usd", hole=.55, title="Por mercado")
-        fig.update_layout(height=360, margin=dict(l=10, r=10, t=50, b=10), legend_orientation="h")
-        st.plotly_chart(fig, use_container_width=True)
-    with mid:
-        sector = positions.groupby("sector", as_index=False)["market_value_usd"].sum()
-        fig = px.pie(sector, names="sector", values="market_value_usd", hole=.55, title="Por sector")
-        fig.update_layout(height=360, margin=dict(l=10, r=10, t=50, b=10), showlegend=False)
-        st.plotly_chart(fig, use_container_width=True)
-    with right:
-        currency = positions.groupby("currency", as_index=False)["market_value_usd"].sum()
-        fig = px.pie(currency, names="currency", values="market_value_usd", hole=.55, title="Por moneda")
-        fig.update_layout(height=360, margin=dict(l=10, r=10, t=50, b=10), legend_orientation="h")
+        market = positions.groupby(
+            "market",
+            as_index=False,
+        )["market_value_usd"].sum()
+
+        fig = px.pie(
+            market,
+            names="market",
+            values="market_value_usd",
+            hole=0.55,
+            title="Por mercado",
+        )
+
+        fig.update_layout(
+            height=360,
+            margin=dict(l=10, r=10, t=50, b=10),
+            legend_orientation="h",
+        )
+
         st.plotly_chart(fig, use_container_width=True)
 
-    winners = positions.sort_values("return", ascending=False).head(5)
-    losers = positions.sort_values("return", ascending=True).head(5)
+    with mid:
+        sector = positions.groupby(
+            "sector",
+            as_index=False,
+        )["market_value_usd"].sum()
+
+        fig = px.pie(
+            sector,
+            names="sector",
+            values="market_value_usd",
+            hole=0.55,
+            title="Por sector",
+        )
+
+        fig.update_layout(
+            height=360,
+            margin=dict(l=10, r=10, t=50, b=10),
+            showlegend=False,
+        )
+
+        st.plotly_chart(fig, use_container_width=True)
+
+    with right:
+        currency = positions.groupby(
+            "currency",
+            as_index=False,
+        )["market_value_usd"].sum()
+
+        fig = px.pie(
+            currency,
+            names="currency",
+            values="market_value_usd",
+            hole=0.55,
+            title="Por moneda",
+        )
+
+        fig.update_layout(
+            height=360,
+            margin=dict(l=10, r=10, t=50, b=10),
+            legend_orientation="h",
+        )
+
+        st.plotly_chart(fig, use_container_width=True)
+
+    winners = positions.sort_values(
+        "return",
+        ascending=False,
+    ).head(5)
+
+    losers = positions.sort_values(
+        "return",
+        ascending=True,
+    ).head(5)
+
     a, b = st.columns(2)
+
     with a:
         st.subheader("🏆 Mejores posiciones")
-        for _, r in winners.iterrows():
-            st.write(f"**{r['ticker']}** · {pct(r['return'])} · US$ {r['pnl_usd']:,.2f}")
+
+        for _, row in winners.iterrows():
+            st.write(
+                f"**{row['ticker']}** · "
+                f"{pct(row['return'])} · "
+                f"US$ {row['pnl_usd']:,.2f}"
+            )
+
     with b:
         st.subheader("📉 Posiciones con menor rendimiento")
-        for _, r in losers.iterrows():
-            st.write(f"**{r['ticker']}** · {pct(r['return'])} · US$ {r['pnl_usd']:,.2f}")
+
+        for _, row in losers.iterrows():
+            st.write(
+                f"**{row['ticker']}** · "
+                f"{pct(row['return'])} · "
+                f"US$ {row['pnl_usd']:,.2f}"
+            )
 
 elif page == "Portafolio":
     st.title("Portafolio")
