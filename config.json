@@ -1,0 +1,95 @@
+{
+  "excel_path": "C:\\Users\\RenzoRodriguez\\Dropbox\\Celeritech\\Documentos\\Personal\\BVL\\Acciones Renzo - Automatizado.xlsx",
+  "sheet_prices": "Cotización",
+  "backup_folder": "Backups_Portafolio",
+  "timeout_seconds": 20,
+  "assets": [
+    {
+      "name": "Nike",
+      "ticker": "NKE",
+      "source": "yahoo",
+      "cell": "E19",
+      "sector": "Consumo discrecional",
+      "country": "Estados Unidos"
+    },
+    {
+      "name": "Shopify",
+      "ticker": "SHOP",
+      "source": "yahoo",
+      "cell": "E20",
+      "sector": "Tecnología",
+      "country": "Canadá"
+    },
+    {
+      "name": "RELX",
+      "ticker": "RELX",
+      "source": "yahoo",
+      "cell": "E21",
+      "sector": "Servicios profesionales",
+      "country": "Reino Unido"
+    },
+    {
+      "name": "Alphabet",
+      "ticker": "GOOGL",
+      "source": "yahoo",
+      "cell": "E22",
+      "sector": "Comunicación",
+      "country": "Estados Unidos"
+    },
+    {
+      "name": "Meta",
+      "ticker": "META",
+      "source": "yahoo",
+      "cell": "E23",
+      "sector": "Comunicación",
+      "country": "Estados Unidos"
+    },
+    {
+      "name": "PayPal",
+      "ticker": "PYPL",
+      "source": "yahoo",
+      "cell": "E24",
+      "sector": "Servicios financieros",
+      "country": "Estados Unidos"
+    },
+    {
+      "name": "Boeing",
+      "ticker": "BA",
+      "source": "yahoo",
+      "cell": "E25",
+      "sector": "Industrial",
+      "country": "Estados Unidos"
+    },
+    {
+      "name": "Stellar",
+      "ticker": "XLM-USD",
+      "source": "yahoo",
+      "cell": "E26",
+      "sector": "Criptoactivo",
+      "country": "Global"
+    },
+    {
+      "name": "Minsur",
+      "ticker": "MINSURI1",
+      "source": "bvl",
+      "cell": "E27",
+      "company_code": "62200",
+      "sector": "Materiales",
+      "country": "Perú"
+    },
+    {
+      "name": "Panoro Minerals",
+      "ticker": "PML",
+      "source": "bvl",
+      "cell": "E28",
+      "company_code": "69863",
+      "sector": "Materiales",
+      "country": "Canadá"
+    }
+  ],
+  "pen_usd": 3.4,
+  "alerts": {
+    "max_weight": 0.25,
+    "daily_change": 0.05
+  }
+}

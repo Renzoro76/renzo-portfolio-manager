@@ -1,0 +1,26 @@
+RENZO PORTFOLIO MANAGER — SPRINT 3
+
+NOVEDADES
+- Módulo Análisis IA local, sin API, suscripción ni consumo adicional.
+- Resumen ejecutivo automático basado en los datos reales del portafolio.
+- Atribución diaria: identifica qué activos impulsaron o redujeron el resultado.
+- Análisis de concentración individual, sectorial, geográfica y por moneda.
+- Índice HHI y número efectivo de posiciones.
+- Preguntas en lenguaje natural sobre rendimiento, riesgo, sectores, dividendos y tickers.
+- Simulador de compras y ventas hipotéticas sin alterar Excel ni SQLite.
+- Indicadores de concentración añadidos al Dashboard.
+
+ACTUALIZAR DESDE SPRINT 2
+1. Cierra la aplicación anterior y su ventana de comandos.
+2. Descomprime este paquete.
+3. Copia el contenido sobre tu carpeta RenzoPortfolioManager existente.
+4. NO elimines ni reemplaces la carpeta data; allí está portfolio.db.
+5. Conserva tu config.json actual o verifica nuevamente excel_path.
+6. Ejecuta instalar.bat.
+7. Abre iniciar_dashboard.bat o tu acceso directo habitual.
+8. Entra a Análisis IA.
+
+IMPORTANTE
+- El análisis es cuantitativo y local. No consulta noticias ni predice precios.
+- No constituye asesoría financiera.
+- El simulador no modifica posiciones reales.
